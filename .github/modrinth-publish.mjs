@@ -152,12 +152,12 @@ async function main() {
     try {
       const update = { ...projectPayload };
       delete update.slug;
-      project = await api(`/project/${project.id}`, {
+      await api(`/project/${project.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(update),
       });
-      console.log('Updated project description, body and links');
+      console.log(`Updated project description, body and links for ${project.id}`);
     } catch (error) {
       console.warn(`Project metadata update failed (continuing with the existing page): ${error.message}`);
     }
