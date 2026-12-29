@@ -6,8 +6,8 @@
 #  Changes need a server restart (the packet hook is set up at start-up; /reload is not enough).
 #
 #  Requirements: ViaVersion, ViaBackwards and ViaRewind (matching versions; for example ViaVersion 5.x, ViaBackwards 5.x,
-#  ViaRewind 4.x). ViaAprilFools is optional. The server must run in offline mode (online-mode=false) for legacy
-#  clients, because clients up to 1.6.4 cannot log in through Mojang's modern session servers.
+#  ViaRewind 4.x). ViaAprilFools is optional. Clients older than 1.3 need offline mode (online-mode=false) because
+#  they have no encryption. Clients 1.3 and newer can join online-mode servers through the normal Mojang session check.
 #
 #  Snapshots: supported on a best-effort basis. Only the protocol number in the handshake is remapped to the next full
 #  release; snapshot packets are not translated. A snapshot may join and play, or it may glitch or be disconnected.

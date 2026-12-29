@@ -21,10 +21,12 @@ Supported clients:
 - Plugins: **ViaVersion 5.x, ViaBackwards 5.x and ViaRewind 4.x**. Tested with ViaVersion/ViaBackwards 5.13.2 and
   ViaRewind 4.2.1. ViaVersion 5.13.2 prints a warning that it wants Java 25; it still ran on Java 17 and 21 in tests.
   `ViaAprilFools` is optional (for 3D Shareware, Combat Test 8c and 25w14craftmine; not for 15w14a or April Fools 2.0).
-- **Offline mode (`online-mode=false`) is required for legacy clients.** Clients up to 1.6.4 cannot log in through
-  Mojang's modern session service, and pre-1.3 clients have no encryption at all. LegacyBridge logs 1.3 - 1.6.4 clients
-  in locally with offline UUIDs. Online-mode networks and proxies that require backend authentication are not supported
-  for these clients. 15w14a and snapshot remaps still need offline mode because they go through the same legacy paths.
+- **Online mode:** clients **1.3 and newer** can join an `online-mode=true` server. LegacyBridge passes the server's
+  encryption request to the client and returns the client's session proof, so Mojang verifies the account as usual.
+  Clients **older than 1.3** (Alpha, Beta, 1.0 - 1.2.5) have no encryption and need `online-mode=false` in
+  `server.properties`. Proxies that require backend authentication are not supported for pre-1.3 clients. On
+  offline-mode servers, LegacyBridge runs the encryption handshake locally for 1.3 - 1.6.4 clients, and the server
+  logs them in with offline UUIDs.
 - Java and JAR choice:
 
 | JAR | Server | Java |
@@ -38,7 +40,8 @@ Supported clients:
 
 1. Install ViaVersion, ViaBackwards and ViaRewind in `plugins/`.
 2. Put the matching LegacyBridge JAR in `plugins/`.
-3. Set `online-mode=false` in `server.properties` (see above).
+3. If you want clients older than 1.3, set `online-mode=false` in `server.properties` (see above). Clients 1.3 and
+   newer work in online mode.
 4. Restart the server. LegacyBridge hooks the listening socket at startup, so `/reload` is not enough for pipeline
    changes. Edit `plugins/LegacyBridge/config.yml` to switch versions or snapshots on and off.
 
@@ -52,8 +55,10 @@ LegacyBridge is a ViaVersion companion plugin, not a fork or a proxy:
 - **All pre-1.7 clients** are translated in the server's own Netty pipeline into framed 1.7.10 packets (protocol 5)
   and injected straight into ViaVersion's pipeline. ViaVersion, ViaBackwards and ViaRewind then carry the connection to
   the modern server. There is no separate proxy, no extra network hop and no extra packet queue thread.
-- **1.3 - 1.6.4** use the built-in translator chain: offline AES-128-CFB8 handshake, legacy handshake/login and
+- **1.3 - 1.6.4** use the built-in translator chain: AES-128-CFB8 encryption, legacy handshake/login and
   packet translation for every release protocol from 28 to 78, including the 1.2.x old-style handshake path.
+  Online-mode servers use the normal Mojang session check; offline-mode servers use LegacyBridge's own key
+  exchange for these clients.
 - **Alpha 1.0.15 - Beta 1.5.2, 1.0 and 1.1**, plus 1.2.x clients that send the old handshake, use the early protocol
   chain. It is adapted from [aokod/LegacyBridge](https://github.com/aokod/LegacyBridge) (GPL-3.0); see
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The chain rewrites each old protocol step by step up to the
@@ -127,7 +132,7 @@ the release, or it can glitch or be disconnected. Snapshots are off-switchable u
 - **Plugin messages**: old clients disconnect on too-long plugin channel names (16 characters up to 1.2.5, 20 up to
   1.6.4). LegacyBridge drops such packets and logs a rate-limited message instead of letting the client crash.
 - **Not supported**: Alpha builds before 1.0.15, Beta 1.6 Test Build 3 (protocol 12), Bedrock clients, online-mode
-  legacy logins, and proxies that require backend online-mode authentication for legacy clients.
+  logins for clients older than 1.3, and proxies that require backend online-mode authentication for those clients.
 - **Spigot hook**: the generic Spigot injector is included in the legacy JAR; live tests in this repository were done
   on Paper and Purpur only.
 
@@ -163,9 +168,9 @@ full game client), with ViaVersion/ViaBackwards 5.13.2 and ViaRewind 4.2.1:
   Beta 1.9 Pre-release 5; 1.0, 1.2.5, 1.3.2, 1.6.4; and the 1.3-era snapshot handshake (34 remapped to 39). Status
   pings for 15w14a (48) and snapshot protocol 709 (remapped to 735).
 
-Not live-tested here: real Mojang game clients, gameplay (movement, blocks, combat, inventory), versions listed in the
-table other than the ones above, 15w14a login, Spigot, and Minecraft 26.3+ (needs Java 25; the paper JAR targets
-Paper 1.21.11+ on Java 21, and 26.3 was not started).
+Not live-tested here: real Mojang game clients, gameplay (movement, blocks, combat, inventory), versions listed
+above other than the ones tested, online-mode logins for 1.3+, 15w14a login, Spigot, and Minecraft 26.3+ (needs
+Java 25; the paper JAR targets Paper 1.21.11+ on Java 21, and 26.3 was not started).
 
 ## Credits and license
 

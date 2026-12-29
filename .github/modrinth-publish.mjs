@@ -15,7 +15,8 @@ const GAME_VERSIONS = [
 ];
 const CATEGORIES = ['utility', 'management'];
 const ADDITIONAL_CATEGORIES = ['library'];
-const PROJECT_DESCRIPTION = 'Lets Alpha 1.2.6, Beta 1.0-1.9, 1.0-1.6.4, old snapshots, 15w14a and April Fools 2.0 clients join modern Spigot/Paper/Purpur 1.19+ servers through ViaVersion.';
+const PROJECT_DESCRIPTION = 'Bring Alpha 1.0.15-1.2.6, Beta 1.0-1.9, 1.0-1.6.4, old snapshots, 15w14a and April Fools 2.0 clients to your modern Spigot, Paper or Purpur 1.19+ server through ViaVersion. No proxy needed.';
+const DESCRIPTION_LIMIT = 256;
 const DEPENDENCIES = [
   { slug: 'viaversion', type: 'required' },
   { slug: 'viabackwards', type: 'required' },
@@ -44,6 +45,9 @@ if (!dryRun && !token) {
   throw new Error('MODRINTH_TOKEN is missing. Add the repository secret MODRINTH_TOKEN with PROJECT_CREATE, PROJECT_READ, PROJECT_WRITE and VERSION_CREATE scopes.');
 }
 
+if (PROJECT_DESCRIPTION.length > DESCRIPTION_LIMIT) {
+  throw new Error(`Modrinth project summary is ${PROJECT_DESCRIPTION.length} characters; the limit is ${DESCRIPTION_LIMIT}`);
+}
 const body = fs.readFileSync('MODRINTH.md', 'utf8');
 const fullChangelog = fs.readFileSync('CHANGELOG.md', 'utf8');
 function changelogFor(versionNumber, text) {
@@ -174,6 +178,8 @@ async function main() {
         requested_status: refreshed.requested_status,
         moderator_message: refreshed.moderator_message,
         published: refreshed.published,
+        description: refreshed.description,
+        body_length: typeof refreshed.body === 'string' ? refreshed.body.length : null,
         versions: refreshed.versions,
         icon_url: refreshed.icon_url,
       }));
@@ -211,6 +217,20 @@ async function main() {
   const already = Array.isArray(existingVersions) ? existingVersions.find((entry) => entry.version_number === version) : null;
   if (already) {
     console.log(`Version ${version} already exists (${already.id}); nothing to upload.`);
+    if (already.changelog === changelog) {
+      console.log(`Changelog for version ${version} is already up to date.`);
+    } else {
+      try {
+        await api(`/version/${already.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ changelog }),
+        });
+        console.log(`Updated changelog for existing version ${version} (${already.id})`);
+      } catch (error) {
+        console.warn(`Could not update changelog for existing version ${version}: ${error.message}`);
+      }
+    }
     console.log(`Version page: https://modrinth.com/plugin/${SLUG}/version/${version}`);
     return;
   }
