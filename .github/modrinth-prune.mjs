@@ -124,8 +124,9 @@ async function main() {
     } catch (error) {
       failures++;
       console.error(`Could not delete ${describe(version)}: ${error.message}`);
-      if (error.status === 403) {
-        console.error('The Modrinth token likely lacks the VERSION_DELETE scope.');
+      if (error.status === 401 || error.status === 403) {
+        console.error('The Modrinth token lacks the VERSION_DELETE scope (Modrinth reports this as HTTP 401). Update the MODRINTH_TOKEN secret with VERSION_DELETE and run this workflow again.');
+        break;
       }
     }
   }
