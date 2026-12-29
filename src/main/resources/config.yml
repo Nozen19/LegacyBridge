@@ -1,0 +1,140 @@
+# ============================================================================
+#  LegacyBridge - lets Alpha 1.0 - 1.2.6, Beta 1.0 - Beta 1.9 Prerelease 6, 1.0 - 1.6.4, old snapshots, 15w14a and
+#  April Fools 2.0 join through ViaVersion + ViaBackwards + ViaRewind. Two builds exist:
+#    LegacyBridge-<version>-legacy.jar : Spigot / Paper / Purpur 1.19+ (and below Paper 1.21.11), Java 17 or newer.
+#    LegacyBridge-<version>-paper.jar  : Paper 1.21.11+ only, Java 21 or newer (not for Spigot).
+#  Changes need a server restart (the packet hook is set up at start-up; /reload is not enough).
+#
+#  Requirements: ViaVersion, ViaBackwards and ViaRewind (matching versions; for example ViaVersion 5.x, ViaBackwards 5.x,
+#  ViaRewind 4.x). ViaAprilFools is optional. The server must run in offline mode (online-mode=false) for legacy
+#  clients, because clients up to 1.6.4 cannot log in through Mojang's modern session servers.
+#
+#  Snapshots: supported on a best-effort basis. Only the protocol number in the handshake is remapped to the next full
+#  release; snapshot packets are not translated. A snapshot may join and play, or it may glitch or be disconnected.
+#  15w14a has its own ViaVersion protocol (april-fools.15w14a) and does not use the snapshot remap.
+#
+#  Minecraft 26.4 and newer (including 26.4.1): ViaBackwards 26.4 delays the server's network compression and ViaRewind (which carries
+#  every pre-1.8 client) cannot handle that yet, so legacy logins fail with "Couldn't remove compression for 1.7!".
+#  Until that is fixed in ViaRewind/ViaBackwards, set  network-compression-threshold=-1  in server.properties.
+#  LegacyBridge prints a warning at start-up when this applies. 26.2 and 26.3 are not affected.
+#  Plugin messages: clients up to 1.2.5 disconnect on a plugin channel name longer than 16 characters (1.3 - 1.6.4: 20). LegacyBridge
+#  drops such packets and logs "Dropped plugin message ..." (rate limited) instead of letting the client crash.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+#  Which client versions may join. false = that version is refused with messages.disabled-client.
+#  (Versions that are not listed here are not supported at all.)
+# ---------------------------------------------------------------------------
+clients:
+  alpha-1-0-to-1-2-6: true         # Alpha 1.0.15 - 1.2.6 (protocols 1 - 6; Alpha 1.0.15 / 1.0.16 report 13 / 14 in the old login)
+  beta-1-0-to-1-1: true            # Beta 1.0 - Beta 1.1_01 (protocol 7; Beta 1.1_02 uses 7 too and is detected after login)
+  beta-1-2: true                   # Beta 1.2 - Beta 1.2_02 (protocol 8; Beta 1.1_02 is detected and handled here as well)
+  beta-1-3: true                   # Beta 1.3 (protocol 9)
+  beta-1-4: true                   # Beta 1.4 (protocol 10)
+  beta-1-5: true                   # Beta 1.5 - Beta 1.5_02 (protocol 11)
+  beta-1-6: true                   # Beta 1.6 - 1.6.6 (protocol 13). Handled like Beta 1.7 (same packets)
+  beta-1-7-3: true                 # Beta 1.7 - 1.7.3 (protocol 14)
+  beta-1-8-pre: true               # Beta 1.8 Pre-release 1 and 2 (protocols 15 and 16)
+  beta-1-8: true                   # Beta 1.8 - 1.8.1 (protocol 17)
+  beta-1-9-pre1: true              # Beta 1.9 Prerelease 1 (protocol 18)
+  beta-1-9-pre2-pre3: true         # Beta 1.9 Prerelease 2 and 3 (19)
+  beta-1-9-pre4: true              # Beta 1.9 Prerelease 4 (20)
+  beta-1-9-pre5: true              # Beta 1.9 Prerelease 5 (21). Prerelease 6, the 1.0.0 release candidates and 1.0.0 use 22 (below)
+  release-1-0: true                # Beta 1.9 Prerelease 6, 1.0.0 RC1/RC2, 1.0.0 / 1.0.1 (22)
+  release-1-1: true                # 1.1 (23)
+  release-1-2-1-to-1-2-3: true     # 1.2.1 - 1.2.3 (28)
+  release-1-2-4-to-1-2-5: true     # 1.2.4 - 1.2.5 (29)
+  release-1-3: true                # 1.3.1 / 1.3.2 (39)
+  release-1-4-2: true              # 1.4.2 (47)
+  release-1-4-4-to-1-4-5: true     # 1.4.4 / 1.4.5 (49)
+  release-1-4-6-to-1-4-7: true     # 1.4.6 / 1.4.7 (51)
+  release-1-5-0-to-1-5-1: true     # 1.5 / 1.5.1 (60)
+  release-1-5-2: true              # 1.5.2 (61)
+  release-1-6-1: true              # 1.6.1 (73)
+  release-1-6-2: true              # 1.6.2 (74)
+  release-1-6-4: true              # 1.6.4 (78)
+  april-fools-2-0: true            # April Fools 2.0 Blue / Red / Purple (90 - 92)
+
+# ---------------------------------------------------------------------------
+#  Server list ("ping") for pre-1.7 clients
+# ---------------------------------------------------------------------------
+ping:
+  enabled: true
+  # true  = the server answers the ping itself, so the real MOTD, the player counts and anything a plugin changes in the
+  #         server list show up. LegacyBridge only fixes the version fields in the answer. If the server does not answer
+  #         within 1.5 seconds LegacyBridge answers on its own.
+  # false = LegacyBridge always answers on its own, with the MOTD and player counts it reads from the server.
+  use-server-handler: true
+  # A fixed MOTD for legacy clients instead of the server's own. Use & for colour codes (only 1.4+ clients show colours;
+  # older ones get plain text on one line). Setting this makes LegacyBridge answer on its own.
+  motd: ""
+  # Version advertised to 1.6 clients when their own version is not supported (never normally the case).
+  protocol: 78
+  version: "1.6.4"
+  # 1.4 / 1.5 clients do not say which version they are, so they are shown this one (61 = 1.5.2). A 1.4.x client may
+  # show a "client outdated" note in the list but can still join by direct connect or by clicking the entry.
+  legacy-protocol: 61
+  legacy-version: "1.5.2"
+
+# ---------------------------------------------------------------------------
+#  Usernames
+# ---------------------------------------------------------------------------
+names:
+  # Old clients (Beta - 1.2.5) sometimes send a username with unusable characters, for example a leading NUL byte from
+  # some launchers. true  = remove those characters and let the player in under the cleaned name
+  #                  false = refuse the connection with a message that names the character
+  strip-invalid-characters: true
+
+# ---------------------------------------------------------------------------
+#  Text shown to a refused client. Plain text only (old clients cannot show colours on the disconnect screen).
+#  %version% = the client's version name, %protocol% = its protocol number.
+# ---------------------------------------------------------------------------
+messages:
+  unsupported-client: "Unsupported client version (protocol %protocol%). Alpha 1.0 - 1.2.6, Beta 1.0 - Beta 1.9 Prerelease 6, 1.0 - 1.6.4 and April Fools 2.0 are supported."
+  disabled-client: "This server does not accept %version% clients."
+  online-mode: "This server is in online mode; clients older than 1.3 cannot log in. Use a newer client."
+
+# ---------------------------------------------------------------------------
+#  Logging
+# ---------------------------------------------------------------------------
+logging:
+  # One line in the console whenever a legacy client connects.
+  connections: true
+  # Warn when the server has not accepted a login after this many seconds (the line also lists the packets sent so far).
+  stalled-login-warning-seconds: 10
+
+# Look at the installed ViaVersion / ViaBackwards / ViaRewind versions at start-up and warn about combinations that are
+# known not to work together.
+check-via: true
+
+# ---------------------------------------------------------------------------
+#  Snapshots (best effort: handshake protocol number only, packets are not translated).
+#  Switch these off if a snapshot causes trouble; the supported releases are not affected.
+# ---------------------------------------------------------------------------
+snapshots:
+  pre-1-7: true                    # Snapshots from the 1.3 era through 1.6 (protocols 30 - 38, 40 - 46, 48, 50, 52 - 59, 62 - 72, 75 - 77)
+  netty-1-7: true                  # 1.7 snapshots 13w41a - 1.7.1-pre (protocols 0 - 3) -> 1.7.2 handshake
+  release-1-8-to-1-16: true        # 1.8 - 1.16.5 snapshots -> the next full release handshake (15w14a is separate, see april-fools)
+
+# ---------------------------------------------------------------------------
+#  Early versions (Alpha - Beta 1.5)
+# ---------------------------------------------------------------------------
+early:
+  # Host name used when an Alpha / Beta client logs in without a handshake (the server address is still the real one).
+  default-host: "localhost"
+
+# ---------------------------------------------------------------------------
+#  April Fools versions. 2.0 Blue / Red / Purple are always available (switch them off under clients).
+#  3D Shareware, Combat Test 8c and 25w14craftmine come from the ViaAprilFools plugin, which can be installed next to
+#  this one.
+# ---------------------------------------------------------------------------
+april-fools:
+  # 15w14a joins through ViaVersion 5.x and needs Java 17 or newer.
+  15w14a: true
+
+# ---------------------------------------------------------------------------
+#  Troubleshooting. Turn on debug and send the console output when a client cannot join.
+# ---------------------------------------------------------------------------
+debug: false
+# With debug on: also log every packet id that is translated in either direction (very noisy).
+trace: false

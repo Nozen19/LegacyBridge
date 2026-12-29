@@ -1,0 +1,15 @@
+The Java sources in this directory (org/aokod/legacybridge/protocol) were adapted on 2026-12-29 from
+aokod/LegacyBridge, https://github.com/aokod/LegacyBridge, commit c149bd1de3d67121ffd51e2690d4fb5b2e8cc9c6,
+licensed under the GNU General Public License v3.0.
+
+Copyright (C) aokod and the aokod/LegacyBridge contributors.
+
+This is a modified version. Changes made for LegacyBridge:
+- integrated into the LegacyBridge Spigot/Paper/Purpur plugin instead of a standalone proxy;
+- logging switched from SLF4J to java.util.logging;
+- added a Settings record for configurable messages, default host, chunk compression level and disabled versions;
+- Java 17 API compatibility replacements;
+- added Beta 1.8 Pre-release 1/2 and Beta 1.9 Pre-release 1-5 protocol entries;
+- custom host adapter (dev.legacybridge.net.EarlyLegacyHandler) and 1.7.10 frame hand-off to the server pipeline.
+
+The full license is in the LICENSE file at the root of this repository. See THIRD_PARTY_NOTICES.md for details.

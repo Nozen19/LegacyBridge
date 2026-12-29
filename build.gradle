@@ -1,0 +1,111 @@
+plugins {
+    id 'java'
+}
+
+group = 'dev.legacybridge'
+version = '0.18.0'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://repo.viaversion.com' }
+}
+
+// Two builds are produced:
+//   legacyJar -> Spigot/Paper/Purpur 1.19+, Java 17 bytecode (JRE 17 runtime)
+//   modernJar -> Paper 1.21.11+ only, Java 21 bytecode, Paper API hook (JRE 21 runtime)
+// The 15w14a support needs ViaVersion 5 and Java 17; it is shared by both jars.
+sourceSets {
+    // Shared sources are compiled separately into the legacy and modern jars.
+    main {
+        java.srcDirs = []
+        resources.srcDirs = []
+    }
+    legacy {
+        java {
+            srcDirs = ['src/shared/java', 'src/legacy/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources', 'src/legacy/resources']
+        }
+    }
+    modern {
+        java {
+            srcDirs = ['src/shared/java', 'src/modern/java']
+            exclude 'dev/legacybridge/inject/SpigotInjector.java'
+        }
+        resources {
+            srcDirs = ['src/main/resources', 'src/modern/resources']
+        }
+    }
+    af {
+        java.srcDir 'src/af/java'
+    }
+}
+
+dependencies {
+    legacyCompileOnly('org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT') {
+        transitive = false
+    }
+    legacyCompileOnly 'com.google.guava:guava:17.0'
+    legacyCompileOnly 'com.google.code.gson:gson:2.8.9'
+    // 1.19+ servers run Netty 4.1; the ported early protocol chain uses 4.1 buffer methods.
+    legacyCompileOnly 'io.netty:netty-all:4.1.45.Final'
+
+    modernCompileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    modernCompileOnly 'io.netty:netty-all:4.1.45.Final'
+    modernCompileOnly 'com.google.code.gson:gson:2.8.9'
+
+    afImplementation 'com.viaversion:viaversion:5.13.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+tasks.named('compileAfJava', JavaCompile) {
+    options.release = 17
+}
+
+tasks.named('compileModernJava', JavaCompile) {
+    options.release = 21
+}
+
+['legacy', 'modern'].each { name ->
+    tasks.named("process${name.capitalize()}Resources", ProcessResources) {
+        inputs.property 'version', project.version
+        filesMatching('plugin.yml') {
+            expand 'version': project.version
+        }
+    }
+}
+
+tasks.register('legacyJar', Jar) {
+    group = 'build'
+    description = 'Legacy build for Spigot/Paper/Purpur 1.19+ (and below Paper 1.21.11) on Java 17 or newer'
+    archiveBaseName = 'LegacyBridge'
+    archiveClassifier = 'legacy'
+    from sourceSets.legacy.output
+    from sourceSets.af.output
+    dependsOn tasks.named('legacyClasses'), tasks.named('afClasses')
+}
+
+tasks.register('modernJar', Jar) {
+    group = 'build'
+    description = 'Paper 1.21.11+ build on Java 21 or newer'
+    archiveBaseName = 'LegacyBridge'
+    archiveClassifier = 'paper'
+    from sourceSets.modern.output
+    from sourceSets.af.output
+    dependsOn tasks.named('modernClasses'), tasks.named('afClasses')
+}
+
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.named('assemble') {
+    dependsOn 'legacyJar', 'modernJar'
+}

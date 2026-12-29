@@ -1,0 +1,9 @@
+name: LegacyBridge
+version: '${version}'
+api-version: '1.21'
+main: dev.legacybridge.LegacyBridgePlugin
+description: Paper 1.21.11+ build, Java 21 or newer, exclusive to Paper. Lets Alpha 1.2.6, Beta 1.0 - Beta 1.9 Prerelease 6, 1.0 - 1.6.4, old snapshots, 15w14a and April Fools 2.0 join through ViaVersion/ViaBackwards/ViaRewind.
+softdepend: [ViaVersion, ViaBackwards, ViaRewind, ViaAprilFools]
+load: STARTUP
+authors: [LegacyBridge]
+website: https://github.com/Nozen19/LegacyBridge
