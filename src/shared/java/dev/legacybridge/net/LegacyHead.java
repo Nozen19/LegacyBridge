@@ -46,6 +46,14 @@ public final class LegacyHead extends ChannelDuplexHandler {
     }
 
     @Override
+    public void handlerRemoved(ChannelHandlerContext ctx) {
+        if (pending != null) {
+            pending.release();
+            pending = null;
+        }
+    }
+
+    @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) {
         if (decided || !(msg instanceof ByteBuf)) {
             ctx.fireChannelRead(msg);
@@ -80,7 +88,7 @@ public final class LegacyHead extends ChannelDuplexHandler {
             }
             return;
         }
-        if (first == 1 && !LegacySession.onlyAprilFools) {
+        if (first == 1) {
             decided = true;
             installEarly(ctx, buf);
             return;
@@ -105,12 +113,11 @@ public final class LegacyHead extends ChannelDuplexHandler {
         boolean oldStyle = protocol == 0 && buf.readableBytes() >= 3 && buf.getUnsignedByte(buf.readerIndex() + 2) > 0;
         // Alpha 1.0.17 through Beta 1.5.2 (1-11) and Beta 1.6 through 1.0/1.1 (13-23) use the early chain.
         // Protocol 12 (Beta 1.6 Test Build 3) is not supported; protocols 28+ stay on the existing chain.
-        if (!LegacySession.onlyAprilFools
-                && (oldStyle || protocol >= 1 && protocol <= 23 && protocol != 12)) {
+        if (oldStyle || protocol >= 1 && protocol <= 23 && protocol != 12) {
             installEarly(ctx, buf);
             return;
         }
-        if (!LegacySession.onlyAprilFools && ServerInfo.snapshotMapPre17) {
+        if (ServerInfo.snapshotMapPre17) {
             int target = SnapshotMap.legacyTarget(protocol);
             if (target >= 0) {
                 buf.setByte(buf.readerIndex() + 1, target);
@@ -119,9 +126,7 @@ public final class LegacyHead extends ChannelDuplexHandler {
                 protocol = target;
             }
         }
-        boolean handle = LegacySession.onlyAprilFools
-                ? !oldStyle && LegacySession.isSupported(protocol)
-                : oldStyle || protocol >= 28 && protocol <= 92;
+        boolean handle = oldStyle || protocol >= 28 && protocol <= 92;
         if (handle) {
             LegacySession session = new LegacySession(log, ServerInfo.debug);
             LegacyEncoder encoder = new LegacyEncoder(session, this, keys);

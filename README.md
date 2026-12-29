@@ -9,7 +9,7 @@ Supported clients:
 - Beta 1.0 - Beta 1.9 Prerelease 6 (including Beta 1.8 Pre-release 1/2)
 - 1.0 - 1.6.4 (all release protocols, including 1.2.1 - 1.2.5 and 1.3.1 - 1.6.4)
 - Snapshots from the 1.3 era through 1.16.5 snapshots (**best effort, see [Snapshots](#snapshots)**)
-- 15w14a (the red 3D Shareware April Fools version)
+- 15w14a (the 2015 Love and Hugs Update April Fools version)
 - April Fools 2.0 (Blue / Red / Purple, protocols 90 - 92)
 
 ## Requirements
@@ -26,7 +26,7 @@ Supported clients:
 
 | JAR | Server | Java |
 | --- | --- | --- |
-| `LegacyBridge-<version>-legacy.jar` | Spigot / Paper / Purpur 1.19+ (including Paper 1.21.11+ through the generic Spigot hook) | 17+ |
+| `LegacyBridge-<version>-legacy.jar` | Spigot / Paper / Purpur 1.19+, including Paper/Purpur 1.21.11+ (uses Paper's channel hook there) | 17+ |
 | `LegacyBridge-<version>-paper.jar` | Paper / Purpur 1.21.11+ only (Paper channel hook) | 21+ |
 
   Build target is the 1.19+ server line; 26.3 and newer servers may need a newer Java than 21. One JAR per server.
@@ -44,7 +44,8 @@ Supported clients:
 LegacyBridge is a ViaVersion companion plugin, not a fork or a proxy:
 
 - **15w14a** registers a ViaVersion protocol (`dev.legacybridge.af.Protocol15w14a`) through the ViaVersion API. It is a
-  real ViaVersion protocol with its own packet mapping for the 15w14a wire format.
+  real ViaVersion protocol with its own packet mapping for the 15w14a wire format (this version is the 2015 Love and
+  Hugs Update, not the 2019 3D Shareware version).
 - **All pre-1.7 clients** are translated in the server's own Netty pipeline into framed 1.7.10 packets (protocol 5)
   and injected straight into ViaVersion's pipeline. ViaVersion, ViaBackwards and ViaRewind then carry the connection to
   the modern server. There is no separate proxy, no extra network hop and no extra packet queue thread.
@@ -151,16 +152,17 @@ full game client), with ViaVersion/ViaBackwards 5.13.2 and ViaRewind 4.2.1:
   (protocol 34 remapped to 39). Status pings for snapshot protocols 1, 34, 46, 106, 709, 1073741826 and 15w14a
   (protocol 48 left untouched).
 - **Purpur 1.19.4 + GrimAC 2.3.74**, Java 17, offline mode, compression 256, legacy JAR: logins for Alpha 1.2.6;
-  Beta 1.0, 1.6, 1.7.3, 1.8 Pre-release 1 and 2, 1.9 Pre-release 5; 1.0, 1.1, 1.2.5, 1.3.2, 1.6.4; and the 1.3-era
-  snapshot handshake (34 remapped to 39). With `beta-1-7-3: false`, Beta 1.7.3 was refused and Beta 1.6 still
-  joined. Status ping for 15w14a.
+  Beta 1.0, 1.6, 1.7.3, 1.8 Pre-release 1 and 2, 1.9 Pre-release 5; 1.0, 1.1, 1.2.5, 1.3.2, 1.6.4; April Fools 2.0
+  Blue, Red and Purple (90 - 92); and the 1.3-era snapshot handshake (34 remapped to 39). With `beta-1-7-3: false`,
+  Beta 1.7.3 was refused and Beta 1.6 still joined. A client that sent only one handshake byte and disconnected did
+  not cause errors. Status ping for 15w14a.
 - **Purpur 1.21.11**, Java 21, offline mode, compression 256, paper JAR: logins for Alpha 1.2.6; Beta 1.7.3,
   Beta 1.9 Pre-release 5; 1.0, 1.2.5, 1.3.2, 1.6.4; and the 1.3-era snapshot handshake (34 remapped to 39). Status
   pings for 15w14a (48) and snapshot protocol 709 (remapped to 735).
 
 Not live-tested here: real Mojang game clients, gameplay (movement, blocks, combat, inventory), versions listed in the
-table other than the ones above, 15w14a login, April Fools 2.0 login, Spigot, and Minecraft 26.3+ (needs Java 25; the
-paper JAR targets Paper 1.21.11+ on Java 21, and 26.3 was not started).
+table other than the ones above, 15w14a login, Spigot, and Minecraft 26.3+ (needs Java 25; the paper JAR targets
+Paper 1.21.11+ on Java 21, and 26.3 was not started).
 
 ## Credits and license
 

@@ -75,7 +75,7 @@ public final class LegacyBridgePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         if (!PaperInjector.available()) {
-            getLogger().severe("This is the Paper 1.21.11+ build of LegacyBridge. It needs Paper's channel hook and does not support Spigot or other server software. Use the legacy build (LegacyBridge-<version>-legacy.jar) on Spigot or on servers below 1.21.11.");
+            getLogger().severe("This is the Paper 1.21.11+ build of LegacyBridge. It needs Paper's channel hook and does not support Spigot or other server software. Use the legacy build (LegacyBridge-<version>-legacy.jar) on Spigot, other server software or older servers.");
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }

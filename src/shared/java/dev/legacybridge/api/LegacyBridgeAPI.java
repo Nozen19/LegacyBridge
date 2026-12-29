@@ -2,9 +2,6 @@ package dev.legacybridge.api;
 
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -113,10 +110,6 @@ public final class LegacyBridgeAPI {
             default:
                 return "legacy protocol " + protocol;
         }
-    }
-
-    public static Collection<String> getLegacyPlayerNames() {
-        return Collections.unmodifiableList(new ArrayList<String>(BY_NAME.keySet()));
     }
 
     public static void register(SocketAddress address, String name, int protocol) {

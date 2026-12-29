@@ -13,8 +13,8 @@ repositories {
 }
 
 // Two builds are produced:
-//   legacyJar -> Spigot/Paper/Purpur 1.19+, Java 17 bytecode (JRE 17 runtime)
-//   modernJar -> Paper 1.21.11+ only, Java 21 bytecode, Paper API hook (JRE 21 runtime)
+//   legacyJar -> Spigot/Paper/Purpur 1.19+ (also loads on Paper/Purpur 1.21.11), Java 17 bytecode (JRE 17 runtime)
+//   modernJar -> Paper/Purpur 1.21.11+ only, Java 21 bytecode, Paper API hook (JRE 21 runtime)
 // The 15w14a support needs ViaVersion 5 and Java 17; it is shared by both jars.
 sourceSets {
     // Shared sources are compiled separately into the legacy and modern jars.
@@ -84,7 +84,7 @@ tasks.named('compileModernJava', JavaCompile) {
 
 tasks.register('legacyJar', Jar) {
     group = 'build'
-    description = 'Legacy build for Spigot/Paper/Purpur 1.19+ (and below Paper 1.21.11) on Java 17 or newer'
+    description = 'Legacy build for Spigot/Paper/Purpur 1.19+ (also loads on Paper/Purpur 1.21.11) on Java 17 or newer'
     archiveBaseName = 'LegacyBridge'
     archiveClassifier = 'legacy'
     from sourceSets.legacy.output
@@ -94,7 +94,7 @@ tasks.register('legacyJar', Jar) {
 
 tasks.register('modernJar', Jar) {
     group = 'build'
-    description = 'Paper 1.21.11+ build on Java 21 or newer'
+    description = 'Paper/Purpur 1.21.11+ build on Java 21 or newer'
     archiveBaseName = 'LegacyBridge'
     archiveClassifier = 'paper'
     from sourceSets.modern.output

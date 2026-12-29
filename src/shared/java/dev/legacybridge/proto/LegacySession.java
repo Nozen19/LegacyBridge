@@ -51,7 +51,6 @@ public final class LegacySession {
     public boolean closeAfterWrite;
     public final Logger log;
     public final boolean debug;
-    public static volatile boolean onlyAprilFools;
     public volatile long contactedAt;
 
     /** Allocator used for temporary buffers. The network handlers set this to the channel allocator. */
@@ -74,9 +73,6 @@ public final class LegacySession {
     }
 
     public static boolean isSupported(int protocol) {
-        if (onlyAprilFools) {
-            return protocol >= AF_2_0_BLUE && protocol <= AF_2_0_PURPLE;
-        }
         switch (protocol) {
             case 13:
             case 14:

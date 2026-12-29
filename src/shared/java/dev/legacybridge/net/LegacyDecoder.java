@@ -528,7 +528,8 @@ public final class LegacyDecoder extends ChannelInboundHandlerAdapter {
         if (session.contactedAt != 0L) {
             long seconds = (System.nanoTime() - session.contactedAt) / 1000000000L;
             if (session.state != LegacySession.State.PLAY || seconds < 30L) {
-                session.warn(session.username + " (protocol " + session.clientProtocol + ") disconnected after " + seconds + " s"
+                int reported = session.reportedProtocol != 0 ? session.reportedProtocol : session.clientProtocol;
+                session.warn(session.username + " (protocol " + reported + ") disconnected after " + seconds + " s"
                         + (session.state != LegacySession.State.PLAY ? " without finishing the login" : "")
                         + "; last packets sent (server id>client id):" + encoder.recentSent()
                         + "\n  last packets received from the client (client ids):" + recentReceived()

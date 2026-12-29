@@ -1,8 +1,8 @@
 # ============================================================================
 #  LegacyBridge - lets Alpha 1.0 - 1.2.6, Beta 1.0 - Beta 1.9 Prerelease 6, 1.0 - 1.6.4, old snapshots, 15w14a and
 #  April Fools 2.0 join through ViaVersion + ViaBackwards + ViaRewind. Two builds exist:
-#    LegacyBridge-<version>-legacy.jar : Spigot / Paper / Purpur 1.19+ (and below Paper 1.21.11), Java 17 or newer.
-#    LegacyBridge-<version>-paper.jar  : Paper 1.21.11+ only, Java 21 or newer (not for Spigot).
+#    LegacyBridge-<version>-legacy.jar : Spigot / Paper / Purpur 1.19+ (also loads on Paper/Purpur 1.21.11), Java 17 or newer.
+#    LegacyBridge-<version>-paper.jar  : Paper/Purpur 1.21.11+ only, Java 21 or newer (not for Spigot).
 #  Changes need a server restart (the packet hook is set up at start-up; /reload is not enough).
 #
 #  Requirements: ViaVersion, ViaBackwards and ViaRewind (matching versions; for example ViaVersion 5.x, ViaBackwards 5.x,

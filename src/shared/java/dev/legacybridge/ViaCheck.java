@@ -78,13 +78,4 @@ final class ViaCheck {
         }
     }
 
-    /** Returns true when the server runs Minecraft 1.8.x. */
-    static boolean is18Server() {
-        try {
-            String bukkit = Bukkit.getBukkitVersion();
-            return bukkit != null && (bukkit.startsWith("1.8.8") || bukkit.startsWith("1.8-R") || bukkit.startsWith("1.8."));
-        } catch (LinkageError | RuntimeException e) {
-            return false;
-        }
-    }
 }
