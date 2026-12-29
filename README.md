@@ -1,7 +1,10 @@
 # LegacyBridge
 
+[![Modrinth](https://img.shields.io/badge/Modrinth-LegacyBridge-00AF5C?logo=modrinth&logoColor=white)](https://modrinth.com/plugin/legacybridge)
+
 LegacyBridge is a Spigot / Paper / Purpur 1.19+ plugin that lets very old Minecraft clients join a modern server
-through [ViaVersion](https://viaversion.com), ViaBackwards and ViaRewind.
+through [ViaVersion](https://viaversion.com), ViaBackwards and ViaRewind. Download the latest release on
+[Modrinth](https://modrinth.com/plugin/legacybridge).
 
 Supported clients:
 
@@ -165,6 +168,9 @@ table other than the ones above, 15w14a login, Spigot, and Minecraft 26.3+ (need
 Paper 1.21.11+ on Java 21, and 26.3 was not started).
 
 ## Credits and license
+
+- Download: [LegacyBridge on Modrinth](https://modrinth.com/plugin/legacybridge)
+- Source and issues: [github.com/Nozen19/LegacyBridge](https://github.com/Nozen19/LegacyBridge)
 
 LegacyBridge is licensed under the GNU General Public License v3.0 (see `LICENSE`).
 
