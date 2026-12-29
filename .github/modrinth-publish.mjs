@@ -149,6 +149,16 @@ async function main() {
   try {
     project = await api(`/project/${SLUG}`);
     console.log(`Using existing Modrinth project ${project.id} (${project.slug})`);
+    console.log('Existing project state:', JSON.stringify({
+      title: project.title,
+      status: project.status,
+      requested_status: project.requested_status,
+      moderator_message: project.moderator_message,
+      published: project.published,
+      updated: project.updated,
+      versions: project.versions,
+      icon_url: project.icon_url,
+    }));
     try {
       const update = { ...projectPayload };
       delete update.slug;
@@ -158,6 +168,15 @@ async function main() {
         body: JSON.stringify(update),
       });
       console.log(`Updated project description, body and links for ${project.id}`);
+      const refreshed = await api(`/project/${project.id}`);
+      console.log('Project state after update:', JSON.stringify({
+        status: refreshed.status,
+        requested_status: refreshed.requested_status,
+        moderator_message: refreshed.moderator_message,
+        published: refreshed.published,
+        versions: refreshed.versions,
+        icon_url: refreshed.icon_url,
+      }));
     } catch (error) {
       console.warn(`Project metadata update failed (continuing with the existing page): ${error.message}`);
     }
