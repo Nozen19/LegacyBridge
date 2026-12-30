@@ -27,7 +27,6 @@ public final class LegacySession {
         HANDSHAKE,
         OLD_LOGIN,
         ENCRYPTION,
-        AWAIT_SPAWN,
         PROXY_LOGIN,
         PLAY,
         CLOSED
@@ -211,11 +210,6 @@ public final class LegacySession {
                 expect(id, 0xFC);
                 encryptionResponse(packet);
             }
-            case AWAIT_SPAWN -> {
-                if (id == 0xCD && packet.readByte() == 0) {
-                    startProxyLogin();
-                }
-            }
             default -> debug("{} sent 0x{} before joining; ignored", connection, Integer.toHexString(id));
         }
     }
@@ -340,7 +334,8 @@ public final class LegacySession {
         encrypt = LegacyCrypto.aesCfb8(Cipher.ENCRYPT_MODE, secret);
         decrypt = LegacyCrypto.aesCfb8(Cipher.DECRYPT_MODE, secret);
         LegacyCrypto.processInPlace(decrypt, inbound, inbound.readerIndex(), inbound.readableBytes());
-        state = State.AWAIT_SPAWN;
+        // Old clients wait for the server's login success now; they do not send a client status first.
+        startProxyLogin();
     }
 
     private void startProxyLogin() {

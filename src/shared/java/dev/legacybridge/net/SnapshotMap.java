@@ -43,8 +43,8 @@ final class SnapshotMap {
         if (protocol >= 0 && protocol <= 3) {
             return 4; // 13w41a - 1.7.1-pre -> 1.7.2
         }
-        if (protocol >= 30 && protocol <= 46) {
-            return 47; // 14w30a - 1.8-pre3 snapshots -> 1.8
+        if (protocol >= 6 && protocol <= 46) {
+            return 47; // 14w03a - 1.8-pre3 snapshots -> 1.8 (protocol 5 is shared with 1.7.10 and is left alone)
         }
         if (protocol >= 49 && protocol <= 106) {
             return 107; // 15w31a - 1.9-pre4 snapshots -> 1.9

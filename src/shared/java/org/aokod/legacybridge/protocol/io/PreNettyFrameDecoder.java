@@ -255,8 +255,8 @@ public final class PreNettyFrameDecoder {
                     c.string();
                     c.skip(r1_3_2 ? 3 : 4);
                 }
-                case 0xCD -> { // client statuses (1.3+)
-                    if (r1_2_5) {
+                case 0xCD -> { // client statuses (Beta 1.8+ and releases)
+                    if (protocol < LegacyProtocolVersion.B1_8) {
                         throw unknown(id, protocol);
                     }
                     c.skip(1);

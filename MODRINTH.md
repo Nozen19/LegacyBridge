@@ -35,8 +35,8 @@ Both files are attached to this version. Install **one** of them.
 
 | File | Use on | Java |
 | --- | --- | --- |
-| `LegacyBridge-<version>-legacy.jar` (primary) | Spigot, Paper or Purpur 1.19+, including Paper/Purpur 1.21.11+ | 17 or newer |
-| `LegacyBridge-<version>-paper.jar` | Paper or Purpur 1.21.11+ only (uses Paper's channel hook) | 21 or newer |
+| `LegacyBridge-<version>-legacy.jar` (primary) | Spigot, Paper or Purpur 1.19+, including Paper/Purpur 1.21.11 and 26.2 - 26.4.1 | 17 or newer (26.3+ servers need 25+) |
+| `LegacyBridge-<version>-paper.jar` | Paper or Purpur 1.21.11+ only (uses Paper's channel hook) | 21 or newer (26.3+ servers need 25+) |
 
 ## Online mode and offline mode
 
@@ -69,28 +69,30 @@ Snapshots are on by default and can be turned off under `snapshots:` in the conf
 
 - **1.3 - 1.6 snapshots** are remapped to the next release (for example 1.3 era to 39, 1.4.2 era to 47, 1.5 era to 60, 1.6 era to 73, 1.6.4 era to 78).
 - **1.7 snapshots** 13w41a - 1.7.1-pre are rewritten to protocol 4 (1.7.2).
-- **1.8 - 1.16.5 snapshots** get a handshake rewrite to the next full release (for example 1.9 era to 107, 1.13 era to 393, 1.14 era to 477, 1.15 era to 573, 1.16 era to 735, 1.16.2 era to 751, 1.16.4/1.16.5 era to 754). Only the handshake changes.
+- **1.8 - 1.16.5 snapshots** get a handshake rewrite to the next full release (for example 1.9 era to 107, 1.13 era to 393, 1.14 era to 477, 1.15 era to 573, 1.16 era to 735, 1.16.2 era to 751, 1.16.4/1.16.5 era to 754). Early 1.8 snapshots 14w03a - 14w29b (protocols 6 - 29) are also rewritten to 47; 14w02a - 14w02c share protocol 5 with 1.7.10 and are left untouched. Only the handshake changes.
 - **15w14a** is not remapped; it uses the separate `april-fools.15w14a` switch.
 - **20w14infinite** reports protocol 709, the same number as the 1.16 snapshots, so it gets the 1.16 remap and is not specially supported. Switch `snapshots.release-1-8-to-1-16` off if you want ViaAprilFools to handle it instead.
 
 ## Compatibility notes
 
 - **GrimAC:** tested with GrimAC 2.3.74 on Purpur 1.19.4. GrimAC and LegacyBridge both loaded, and every legacy test login completed and stayed connected for the test window with no GrimAC alert or kick. The test client only logged in and read initial play packets; it did **not** simulate movement, combat or inventory play, so movement false positives are still possible with real clients. GrimAC sees these clients through ViaRewind as 1.7/1.8 players. Disable ViaVersion's `fix-1_21-placement-rotation` option as GrimAC asks.
-- **Minecraft 26.x:** versions 26.2, 26.3, 26.4 and 26.4.1 are listed as compatible because the paper JAR targets Paper 1.21.11+, but they were **not live-tested**. Minecraft 26.3+ servers themselves need Java 25+. On 26.4+ ViaBackwards delays compression in a way ViaRewind cannot handle yet (`Couldn't remove compression for 1.7!`), so set `network-compression-threshold=-1` in `server.properties`. LegacyBridge prints a startup warning when it detects this combination.
+- **Minecraft 26.x:** Paper 26.3 build 278 was live-tested with raw-protocol clients on Java 25 with both JARs. Versions 26.2, 26.4 and 26.4.1 were **not live-tested**. Minecraft 26.3+ servers need Java 25+. On 26.4+ ViaBackwards delays compression in a way ViaRewind cannot handle yet (`Couldn't remove compression for 1.7!`), so set `network-compression-threshold=-1` in `server.properties`. LegacyBridge prints a startup warning when it detects this combination.
 - **Plugin messages:** old clients disconnect on too-long plugin channel names (16 characters up to 1.2.5, 20 up to 1.6.4). LegacyBridge drops such packets and logs a rate-limited message instead of letting the client crash.
 - **Not supported:** Alpha builds before 1.0.15, Beta 1.6 Test Build 3 (protocol 12), Bedrock clients, online-mode logins for clients older than 1.3, and proxies that require backend online-mode authentication for those clients.
 
 ## Tested
 
-Raw-protocol logins reached "joined the game" with ViaVersion/ViaBackwards 5.13.2 and ViaRewind 4.2.1 on:
+Raw-protocol logins reached "joined the game" with ViaVersion/ViaBackwards 5.13.2 and ViaRewind 4.2.1, offline mode and compression 256 on:
 
-- **Paper 1.20.4** (Java 17, legacy JAR, offline mode): Alpha 1.2.6; Beta 1.0, 1.2, 1.5, 1.6, 1.7.3, 1.8, 1.9 Pre-release 1 and 5; 1.0, 1.1, 1.2.5, 1.3.2, 1.6.4; and a 1.3-era snapshot handshake remapped from 34 to 39.
-- **Purpur 1.19.4 + GrimAC 2.3.74** (Java 17, legacy JAR, offline mode): Alpha 1.2.6; Beta 1.0, 1.6, 1.7.3, 1.8 Pre-release 1 and 2, 1.9 Pre-release 5; 1.0, 1.1, 1.2.5, 1.3.2, 1.6.4; April Fools 2.0 Blue, Red and Purple (90 - 92); and the 1.3-era snapshot handshake.
-- **Purpur 1.21.11** (Java 21, paper JAR, offline mode): Alpha 1.2.6; Beta 1.7.3, 1.9 Pre-release 5; 1.0, 1.2.5, 1.3.2, 1.6.4; and the 1.3-era snapshot handshake.
+- **Paper 26.3 build 278** (Java 25, both legacy and paper JARs): 658/658 checks passed per JAR. 41 playable login cases (one per protocol group; Alpha 1.0.15 - 1.2.6, all listed Beta builds including the Beta 1.2 and Beta 1.1_02 probe login, 1.0 - 1.6.4, April Fools 2.0, 15w14a and a 1.21.11 client), all 40 pre-1.7 remap protocol numbers (34 used by listed snapshots), and all 577 modern-handshake remap/shared protocol numbers (332 used by 1.7 - 1.16.5 snapshots; 15w14a is covered by a playable case). Early Alpha/Beta and old 1.2 cases also required LegacyBridge's own "joined with Minecraft" log line.
+- **Paper 1.21.11 build 133** (Java 25, both legacy and paper JARs): the same 658/658 checks passed per JAR.
+- **Paper 1.20.4** (Java 17, legacy JAR): Alpha 1.2.6; Beta 1.0, 1.2, 1.5, 1.6, 1.7.3, 1.8, 1.9 Pre-release 1 and 5; 1.0, 1.1, 1.2.5, 1.3.2, 1.6.4; and a 1.3-era snapshot handshake remapped from 34 to 39.
+- **Purpur 1.19.4 + GrimAC 2.3.74** (Java 17, legacy JAR): Alpha 1.2.6; Beta 1.0, 1.6, 1.7.3, 1.8 Pre-release 1 and 2, 1.9 Pre-release 5; 1.0, 1.1, 1.2.5, 1.3.2, 1.6.4; April Fools 2.0 Blue, Red and Purple (90 - 92); and the 1.3-era snapshot handshake.
+- **Purpur 1.21.11** (Java 21, paper JAR): Alpha 1.2.6; Beta 1.7.3, 1.9 Pre-release 5; 1.0, 1.2.5, 1.3.2, 1.6.4; and the 1.3-era snapshot handshake.
 
 Also checked: snapshot status pings (including 15w14a protocol 48 left untouched), disabled-version refusal (`beta-1-7-3: false` refuses Beta 1.7.3 while Beta 1.6 still joins), and a client that disconnects mid-handshake.
 
-**Not live-tested:** real Mojang game clients, gameplay (movement, blocks, combat, inventory), versions other than those listed above, online-mode logins for 1.3+, 15w14a login, Spigot, and Minecraft 26.x servers. Do not expect 1.8 - 1.16 snapshots or 15w14a to be fully playable.
+**Not live-tested:** real Mojang game clients, gameplay (movement, blocks, combat, inventory), versions other than those listed above, online-mode logins for 1.3+, Spigot, and Minecraft 26.2/26.4/26.4.1. Snapshot cases only check login; snapshot-specific packets are not translated, so expect glitches or disconnects in play.
 
 ## Links
 
